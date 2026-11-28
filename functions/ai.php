@@ -16,7 +16,7 @@
  */
 
 // A provider that never answers would otherwise hold a PHP worker open until max_execution_time
-DEFINE("AI_REQUEST_TIMEOUT", 60);
+DEFINE("AI_REQUEST_TIMEOUT", 300);
 
 /*
  * The kinds of provider, ready made - name, chat completions address, whether
