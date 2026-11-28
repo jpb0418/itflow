@@ -4073,7 +4073,7 @@ CREATE TABLE `settings` (
   `config_ticket_from_email` varchar(200) DEFAULT NULL,
   `config_ticket_email_parse` tinyint(1) NOT NULL DEFAULT 0,
   `config_ticket_email_parse_unknown_senders` int(1) NOT NULL DEFAULT 0,
-  `config_bitworks_ticket_email_reply_exclusions` text DEFAULT NULL,
+  `config_winksrepair_ticket_email_reply_exclusions` text DEFAULT NULL,
   `config_ticket_sms_parse` tinyint(1) NOT NULL DEFAULT 1,
   `config_ticket_sms_unknown_senders` tinyint(1) NOT NULL DEFAULT 0,
   `config_ticket_sms_acknowledge` tinyint(1) NOT NULL DEFAULT 1,

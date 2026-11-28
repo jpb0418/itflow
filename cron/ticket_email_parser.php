@@ -77,8 +77,8 @@ $max_inline_embed_bytes = 2097152; // 2 MB - larger inline images are saved as r
 function addTicket($contact_id, $contact_name, $contact_email, $client_id, $date, $subject, $message, $attachments, $original_message_file, $ccs) {
     global $mysqli, $config_app_name, $company_name, $company_phone, $config_ticket_prefix, $config_ticket_client_general_notifications, $config_base_url, $config_ticket_from_name, $config_ticket_from_email, $config_ticket_default_billable, $allowed_extensions;
     // The sender was SQL-escaped upstream; match the actual address, not its SQL representation.
-    $exclusion_rules = bitworksTicketEmailExclusionRules();
-    $sender_excluded = bitworksTicketEmailExclusionReason(stripslashes($contact_email), $exclusion_rules) !== null;
+    $exclusion_rules = winksrepairTicketEmailExclusionRules();
+    $sender_excluded = winksrepairTicketEmailExclusionReason(stripslashes($contact_email), $exclusion_rules) !== null;
 
     // Atomically increment and get the new ticket number
     mysqli_query($mysqli, "
@@ -158,7 +158,7 @@ function addTicket($contact_id, $contact_name, $contact_email, $client_id, $date
 
     // Add CCs as ticket watchers
     foreach ($ccs as $cc) {
-        if (filter_var($cc, FILTER_VALIDATE_EMAIL) && bitworksTicketEmailExclusionReason($cc, $exclusion_rules) === null) {
+        if (filter_var($cc, FILTER_VALIDATE_EMAIL) && winksrepairTicketEmailExclusionReason($cc, $exclusion_rules) === null) {
             $cc_esc = mysqli_real_escape_string($mysqli, $cc);
             mysqli_query($mysqli, "INSERT INTO ticket_watchers SET watcher_email = '$cc_esc', watcher_ticket_id = $id");
         }

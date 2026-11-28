@@ -266,7 +266,7 @@ function settingsFields() {
         'config_ticket_next_number' => ['page' => 'ticket', 'section' => 'Numbering', 'label' => 'Next ticket number', 'words' => 'ticket number counter'],
         'config_ticket_email_parse' => ['page' => 'ticket', 'section' => 'Email to ticket', 'label' => 'Turn emails into tickets', 'words' => 'email to ticket parser parse inbound imap mailbox'] + $on_off,
         'config_ticket_email_parse_unknown_senders' => ['page' => 'ticket', 'section' => 'Email to ticket', 'label' => 'From unknown senders too', 'words' => 'unknown senders domains anyone email'] + $on_off,
-        BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN => ['page' => 'ticket', 'section' => 'Email to ticket', 'label' => 'Automatic Reply Exclusion List', 'kind' => 'long', 'words' => 'acknowledgement confirmation auto reply exclude suppress watchers vendor alerts no reply'],
+        WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_COLUMN => ['page' => 'ticket', 'section' => 'Email to ticket', 'label' => 'Automatic Reply Exclusion List', 'kind' => 'long', 'words' => 'acknowledgement confirmation auto reply exclude suppress watchers vendor alerts no reply'],
         'config_ticket_sms_parse' => ['page' => 'ticket', 'section' => 'Text to ticket', 'label' => 'Turn texts into tickets', 'words' => 'text sms message mobile phone skyetel to ticket'] + $on_off,
         'config_ticket_sms_unknown_senders' => ['page' => 'ticket', 'section' => 'Text to ticket', 'label' => 'From unknown numbers too', 'words' => 'text sms unknown numbers anyone'] + $on_off,
         'config_ticket_sms_acknowledge' => ['page' => 'ticket', 'section' => 'Text to ticket', 'label' => 'Text back the ticket number', 'words' => 'text sms acknowledge reply confirm number'] + $on_off,

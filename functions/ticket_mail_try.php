@@ -117,7 +117,7 @@ function ticketMailTry($from_email, $subject, $auto_reply = false) {
             'From a mail server, so it is read as a message that couldn\'t be delivered: agents get a notice, the contacts with the address it bounced from are marked, and a ticket number in the original subject gets the bounce as a note. No ticket is made.']];
     }
     return ['steps' => $steps, 'outcome' => ['fa-plus-circle', 'success', 'A new ticket with no client',
-        'Open for an agent to give it a client. ' . (bitworksTicketEmailExclusionReason($from_email, bitworksTicketEmailExclusionRules()) !== null
+        'Open for an agent to give it a client. ' . (winksrepairTicketEmailExclusionReason($from_email, winksrepairTicketEmailExclusionRules()) !== null
             ? 'The sender is not automatically added as a watcher. ' : 'The sender is added as a watcher, so replies reach them. ') . ticketMailTryNoReply($from_email)]];
 }
 
@@ -181,7 +181,7 @@ function ticketMailTryStatusName($status_id) {
 /** Whether the sender is emailed the new ticket - subject to exclusions and the notification setting. */
 function ticketMailTryNoReply($from_email) {
     global $config_ticket_client_general_notifications;
-    $reason = bitworksTicketEmailExclusionReason($from_email, bitworksTicketEmailExclusionRules());
+    $reason = winksrepairTicketEmailExclusionReason($from_email, winksrepairTicketEmailExclusionRules());
     if ($reason === 'no-reply') {
         return 'It\'s a no-reply address, so no ticket-created confirmation is sent to the sender.';
     }

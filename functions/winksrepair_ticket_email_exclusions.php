@@ -1,22 +1,22 @@
 <?php
 
 /*
- * Bitworks downstream extension: automatic replies to new emailed tickets.
+ * Winksrepair downstream extension: automatic replies to new emailed tickets.
  * Kept outside ITFlow's numbered database migrations. The custom column is
- * installed by scripts/bitworks_install_ticket_email_exclusions.php (or db.sql
+ * installed by scripts/winksrepair_install_ticket_email_exclusions.php (or db.sql
  * on a new install). Until then, the upstream no-reply behavior is unchanged.
  */
 
-const BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN = 'config_bitworks_ticket_email_reply_exclusions';
-const BITWORKS_TICKET_EMAIL_EXCLUSIONS_MAX_BYTES = 32000;
-const BITWORKS_TICKET_EMAIL_EXCLUSIONS_MAX_RULES = 200;
+const WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_COLUMN = 'config_winksrepair_ticket_email_reply_exclusions';
+const WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_MAX_BYTES = 32000;
+const WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_MAX_RULES = 200;
 
 /** Exact column lookup, independently of ITFlow's database version. */
-function bitworksTicketEmailExclusionsReady(): bool {
+function winksrepairTicketEmailExclusionsReady(): bool {
     global $mysqli;
     static $ready = null;
     if ($ready === null) {
-        $column = BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN;
+        $column = WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_COLUMN;
         $result = mysqli_query($mysqli, "SHOW COLUMNS FROM `settings` WHERE `Field` = '$column'");
         $ready = $result && mysqli_num_rows($result) > 0;
     }
@@ -24,13 +24,13 @@ function bitworksTicketEmailExclusionsReady(): bool {
 }
 
 /** Saved list, read once per request/cron run. */
-function bitworksTicketEmailExclusionsText(): string {
+function winksrepairTicketEmailExclusionsText(): string {
     global $mysqli;
     static $text = null;
     if ($text === null) {
         $text = '';
-        if (bitworksTicketEmailExclusionsReady()) {
-            $column = BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN;
+        if (winksrepairTicketEmailExclusionsReady()) {
+            $column = WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_COLUMN;
             $row = mysqli_fetch_assoc(mysqli_query($mysqli, "SELECT `$column` FROM `settings` WHERE company_id = 1"));
             $text = (string) ($row[$column] ?? '');
         }
@@ -43,7 +43,7 @@ function bitworksTicketEmailExclusionsText(): string {
  * mailbox@*.domain (including *@*.domain). A subdomain rule does not match
  * the base domain. Wildcards are literal syntax, never user-supplied regex.
  */
-function bitworksTicketEmailExclusionPatternValid(string $pattern): bool {
+function winksrepairTicketEmailExclusionPatternValid(string $pattern): bool {
     if (strlen($pattern) > 254 || substr_count($pattern, '@') !== 1 || preg_match('/[\x00-\x20\x7f<>"\\\\]/', $pattern)) {
         return false;
     }
@@ -63,8 +63,8 @@ function bitworksTicketEmailExclusionPatternValid(string $pattern): bool {
 }
 
 /** Returns [valid, unique, normalized rules; first validation error or '']. */
-function bitworksTicketEmailExclusionsParse($text): array {
-    if (!is_string($text) || strlen($text) > BITWORKS_TICKET_EMAIL_EXCLUSIONS_MAX_BYTES) {
+function winksrepairTicketEmailExclusionsParse($text): array {
+    if (!is_string($text) || strlen($text) > WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_MAX_BYTES) {
         return [[], 'Enter a text list of no more than 32,000 bytes of email exclusion rules.'];
     }
     $rules = [];
@@ -73,11 +73,11 @@ function bitworksTicketEmailExclusionsParse($text): array {
         if ($pattern === '') {
             continue;
         }
-        if (!bitworksTicketEmailExclusionPatternValid($pattern)) {
+        if (!winksrepairTicketEmailExclusionPatternValid($pattern)) {
             return [[], 'Line ' . ($index + 1) . ' is invalid. Use mailbox@domain, *@domain, mailbox@* or mailbox@*.domain. *@* is not allowed.'];
         }
         $rules[$pattern] = true;
-        if (count($rules) > BITWORKS_TICKET_EMAIL_EXCLUSIONS_MAX_RULES) {
+        if (count($rules) > WINKSREPAIR_TICKET_EMAIL_EXCLUSIONS_MAX_RULES) {
             return [[], 'Enter no more than 200 unique exclusion rules.'];
         }
     }
@@ -85,20 +85,20 @@ function bitworksTicketEmailExclusionsParse($text): array {
 }
 
 /** Cached normalized rules. An absent custom column is equivalent to an empty list. */
-function bitworksTicketEmailExclusionRules(): array {
+function winksrepairTicketEmailExclusionRules(): array {
     static $rules = null;
     if ($rules === null) {
-        [$rules, $error] = bitworksTicketEmailExclusionsParse(bitworksTicketEmailExclusionsText());
+        [$rules, $error] = winksrepairTicketEmailExclusionsParse(winksrepairTicketEmailExclusionsText());
         if ($error !== '') {
             // The UI rejects invalid lists; this can only occur after an out-of-band edit.
-            logApp('Ticket', 'error', 'Bitworks automatic reply exclusion list is invalid: ' . $error);
+            logApp('Ticket', 'error', 'Winksrepair automatic reply exclusion list is invalid: ' . $error);
         }
     }
     return $rules;
 }
 
 /** Why an address is excluded, or null. Preserve ITFlow's existing no-reply regex. */
-function bitworksTicketEmailExclusionReason(string $email, array $rules): ?string {
+function winksrepairTicketEmailExclusionReason(string $email, array $rules): ?string {
     $email = strtolower(trim($email));
     if (preg_match('/do[\W_]*not[\W_]*reply|no[\W_]*reply/i', $email)) {
         return 'no-reply';
