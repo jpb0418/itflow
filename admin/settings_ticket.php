@@ -33,6 +33,13 @@ echo settingsPageStart('ticket');
                 <?= settingsSwitch('config_ticket_email_parse', $config_ticket_email_parse) ?>
                 <div data-settings-depends-on="config_ticket_email_parse">
                     <?= settingsSwitch('config_ticket_email_parse_unknown_senders', $config_ticket_email_parse_unknown_senders, ['help' => 'From someone who isn\'t a contact, at a domain no client has - otherwise those are left in the mailbox, flagged and unread.']) ?>
+                    <?php if (!bitworksTicketEmailExclusionsReady()) { ?>
+                        <div class="alert alert-warning py-2 small"><i class="fas fa-exclamation-triangle me-2"></i>Automatic Reply Exclusion List: run <code>php scripts/bitworks_install_ticket_email_exclusions.php</code> from the ITFlow directory to enable this downstream setting.</div>
+                    <?php } ?>
+                    <?= settingsTextarea(BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN, bitworksTicketEmailExclusionsText(), [
+                        'rows' => 6, 'maxlength' => BITWORKS_TICKET_EMAIL_EXCLUSIONS_MAX_BYTES, 'disabled' => !bitworksTicketEmailExclusionsReady(),
+                        'placeholder' => "support@vendor.example\n*@alerts.example\nnotifications@*\n*@*.vendor.example",
+                        'help' => 'One address or wildcard per line (case-insensitive), up to 200 rules. <code>support@vendor.example</code> matches one address; <code>*@vendor.example</code> matches that domain; <code>support@*</code> matches that mailbox at any domain; <code>*@*.vendor.example</code> matches subdomains only. Matching senders can still create tickets, but receive no ticket-created confirmation and are not automatically added as unknown-sender or CC watchers. Existing watchers, known contacts\' other notifications and explicit agent replies are unchanged. No-reply addresses are always excluded.']) ?>
                     <?php // What an email from someone with some subject would become, without sending one (functions/ticket_mail_try.php) ?>
                     <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary ajax-modal" data-modal-url="modals/ticket_mail/ticket_mail_try.php" data-ticket-mail-try><i class="fas fa-vial me-2"></i>Try an Email</button>

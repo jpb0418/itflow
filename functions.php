@@ -85,6 +85,7 @@ require_once __DIR__ . '/functions/dispatch.php';
 require_once __DIR__ . '/functions/project_tickets.php';
 require_once __DIR__ . '/functions/offices.php';
 require_once __DIR__ . '/functions/ticket_status.php';
+require_once __DIR__ . '/functions/bitworks_ticket_email_exclusions.php';
 require_once __DIR__ . '/functions/ticket_mail_try.php';
 require_once __DIR__ . '/functions/ticket_template.php';
 require_once __DIR__ . '/functions/ticket_template_transfer.php';

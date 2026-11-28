@@ -23,6 +23,7 @@ if (isset($_POST['edit_ticket_settings'])) {
         'config_ticket_new_ticket_notification_email', 'config_ticket_timer_autostart', 'config_ticket_default_billable', 'config_ticket_autoclose_hours',
         'config_ticket_default_view', 'config_ticket_ordering', 'config_ticket_moving_columns'], aiTriageReady() ? ['config_ticket_ai_triage'] : [],
         version_compare((string) CURRENT_DATABASE_VERSION, '4.0.9', '>=') ? ['config_ticket_reply_assigns'] : [],
+        bitworksTicketEmailExclusionsReady() ? [BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN] : [],
         settingsColumnExists($mysqli, 'config_ticket_sms_parse') ? ['config_ticket_sms_parse', 'config_ticket_sms_unknown_senders', 'config_ticket_sms_acknowledge'] : [],
         ticketStatusReplyReady() ? ['config_ticket_assigned_message'] : [], ticketNoResponseReady() ? ['config_ticket_no_response_message'] : [],
         quickTicketReady() ? ['config_quick_ticket_on', 'config_quick_ticket_assign', 'config_quick_ticket_status', 'config_quick_ticket_priority', 'config_quick_ticket_category',
@@ -42,6 +43,19 @@ if (isset($_POST['edit_ticket_settings'])) {
     ];
     foreach (['config_ticket_email_parse', 'config_ticket_email_parse_unknown_senders', 'config_ticket_timer_autostart', 'config_ticket_ordering', 'config_ticket_moving_columns'] as $switch) {
         $after[$switch] = empty($_POST[$switch]) ? 0 : 1;
+    }
+    // Bitworks downstream setting; validate before saving any ticket settings.
+    if (array_key_exists(BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN, $_POST)) {
+        if (!array_key_exists(BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN, $before)) {
+            $errors[BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN] = 'Install the Bitworks exclusion list database column first.';
+        } else {
+            [$rules, $problem] = bitworksTicketEmailExclusionsParse($_POST[BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN]);
+            if ($problem !== '') {
+                $errors[BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN] = $problem;
+            } else {
+                $after[BITWORKS_TICKET_EMAIL_EXCLUSIONS_COLUMN] = $rules ? implode("\n", $rules) : null;
+            }
+        }
     }
     // Assigning a ticket to the first agent to reply - once the database has it
     if (array_key_exists('config_ticket_reply_assigns', $before)) {

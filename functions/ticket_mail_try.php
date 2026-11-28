@@ -117,7 +117,8 @@ function ticketMailTry($from_email, $subject, $auto_reply = false) {
             'From a mail server, so it is read as a message that couldn\'t be delivered: agents get a notice, the contacts with the address it bounced from are marked, and a ticket number in the original subject gets the bounce as a note. No ticket is made.']];
     }
     return ['steps' => $steps, 'outcome' => ['fa-plus-circle', 'success', 'A new ticket with no client',
-        'Open for an agent to give it a client. The sender is added as a watcher, so replies reach them. ' . ticketMailTryNoReply($from_email)]];
+        'Open for an agent to give it a client. ' . (bitworksTicketEmailExclusionReason($from_email, bitworksTicketEmailExclusionRules()) !== null
+            ? 'The sender is not automatically added as a watcher. ' : 'The sender is added as a watcher, so replies reach them. ') . ticketMailTryNoReply($from_email)]];
 }
 
 /*
@@ -177,11 +178,15 @@ function ticketMailTryStatusName($status_id) {
     return $row ? $row[0] : 'status ' . intval($status_id);
 }
 
-/** Whether the sender is emailed the new ticket - not a no-reply address, and only while that email is on. */
+/** Whether the sender is emailed the new ticket - subject to exclusions and the notification setting. */
 function ticketMailTryNoReply($from_email) {
     global $config_ticket_client_general_notifications;
-    if (preg_match("/do[\W_]*not[\W_]*reply|no[\W_]*reply/i", $from_email)) {
-        return 'It\'s a no-reply address, so nobody is emailed back.';
+    $reason = bitworksTicketEmailExclusionReason($from_email, bitworksTicketEmailExclusionRules());
+    if ($reason === 'no-reply') {
+        return 'It\'s a no-reply address, so no ticket-created confirmation is sent to the sender.';
+    }
+    if ($reason === 'configured') {
+        return 'It matches the Automatic Reply Exclusion List, so no ticket-created confirmation is sent to the sender.';
     }
     return intval($config_ticket_client_general_notifications) === 1 ? 'They\'re emailed its number.' : 'Emails to clients about new tickets are off, so they aren\'t emailed.';
 }

@@ -76,7 +76,9 @@ $max_inline_embed_bytes = 2097152; // 2 MB - larger inline images are saved as r
  * ------------------------------------------------------------------ */
 function addTicket($contact_id, $contact_name, $contact_email, $client_id, $date, $subject, $message, $attachments, $original_message_file, $ccs) {
     global $mysqli, $config_app_name, $company_name, $company_phone, $config_ticket_prefix, $config_ticket_client_general_notifications, $config_base_url, $config_ticket_from_name, $config_ticket_from_email, $config_ticket_default_billable, $allowed_extensions;
-    $bad_pattern = "/do[\W_]*not[\W_]*reply|no[\W_]*reply/i"; // Email addresses to ignore
+    // The sender was SQL-escaped upstream; match the actual address, not its SQL representation.
+    $exclusion_rules = bitworksTicketEmailExclusionRules();
+    $sender_excluded = bitworksTicketEmailExclusionReason(stripslashes($contact_email), $exclusion_rules) !== null;
 
     // Atomically increment and get the new ticket number
     mysqli_query($mysqli, "
@@ -150,13 +152,13 @@ function addTicket($contact_id, $contact_name, $contact_email, $client_id, $date
     }
 
     // Add unknown guests as ticket watcher
-    if ($client_id == 0 && !preg_match($bad_pattern, $contact_email_esc)) {
+    if ($client_id == 0 && !$sender_excluded) {
         mysqli_query($mysqli, "INSERT INTO ticket_watchers SET watcher_email = '$contact_email_esc', watcher_ticket_id = $id");
     }
 
     // Add CCs as ticket watchers
     foreach ($ccs as $cc) {
-        if (filter_var($cc, FILTER_VALIDATE_EMAIL) && !preg_match($bad_pattern, $cc)) {
+        if (filter_var($cc, FILTER_VALIDATE_EMAIL) && bitworksTicketEmailExclusionReason($cc, $exclusion_rules) === null) {
             $cc_esc = mysqli_real_escape_string($mysqli, $cc);
             mysqli_query($mysqli, "INSERT INTO ticket_watchers SET watcher_email = '$cc_esc', watcher_ticket_id = $id");
         }
@@ -164,7 +166,7 @@ function addTicket($contact_id, $contact_name, $contact_email, $client_id, $date
 
     // The sender is told it is a ticket now - unless they asked for replies only (Your account in the client portal)
     $contact_wants = !$contact_id || ticketContactWantsEmail(getFieldById('contacts', intval($contact_id), 'contact_ticket_emails'), 'created');
-    if ($config_ticket_client_general_notifications == 1 && !preg_match($bad_pattern, $contact_email) && $contact_wants && ($new = ticketRow($id))) {
+    if ($config_ticket_client_general_notifications == 1 && !$sender_excluded && $contact_wants && ($new = ticketRow($id))) {
         ticketMailCreated($id, 'Ticket created -', [], false, 'email', [['email' => stripslashes($contact_email), 'name' => stripslashes($contact_name)]]);
     }
 
